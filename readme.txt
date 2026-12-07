@@ -3,7 +3,7 @@ Contributors: billerickson
 Tags: image, images, media, staging, local, development
 Requires at least: 4.3
 Tested up to: 6.8
-Stable tag: 1.13.1
+Stable tag: 1.13.2
 
 For developers - Uses local media when available, and uses the production server for the rest.
 
@@ -16,7 +16,7 @@ This plugin lets you use the production server for missing media. Define the pro
 
 In all cases, if a local file exists, it will be used in preference to the remote file.
 
-On WordPress 6.2+, images served from the configured production uploads URL use `referrerpolicy="same-origin"` so production hosts do not reject requests referred by a preview site. This covers content images, attachment images, and avatars without changing local or unrelated image policies.
+On WordPress 6.2+, frontend images served from the configured production uploads URL use `referrerpolicy="same-origin"` so production hosts do not reject requests referred by a preview site. This covers content images, attachment images, and avatars without changing local or unrelated image policies. The block editor still uses production URLs for missing media and keeps editable Image block markup free of the added attribute.
 
 On WordPress 6.7+, other plugins can resolve this plugin's production uploads URLs with `attachment_url_to_postid()`. Exact attachment filenames, standard `-WIDTHxHEIGHT` sizes, and originals of `-scaled` attachments are supported. Fallback matches are validated against attachment metadata; arbitrary size names and file extension conversions are not guessed.
 

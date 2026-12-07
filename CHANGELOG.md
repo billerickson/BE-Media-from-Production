@@ -1,6 +1,9 @@
 # Change Log
 All notable changes to this project will be documented in this file, formatted via [this recommendation](http://keepachangelog.com/).
 
+## [1.13.2] = 2026-12-07
+- Apply the production image referrer policy only to rendered frontend HTML. This fixes invalid Image block warnings in the editor while preserving production media URL fallback.
+
 ## [1.13.1] = 2026-11-17
 - Fix production-host image blocking on preview sites by adding `referrerpolicy="same-origin"` to production uploads images, including avatars, content, and attachment images (WordPress 6.2+). Local and unrelated images retain their existing policy.
 

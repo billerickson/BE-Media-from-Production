@@ -5,7 +5,7 @@
  * Description: Uses local media when it's available, and uses the production server for rest.
  * Author:      Bill Erickson
  * Author URI:  http://www.billerickson.net
- * Version:     1.13.1
+ * Version:     1.13.2
  * Text Domain: be-media-from-production
  * Domain Path: languages
  *
@@ -97,7 +97,7 @@ class BE_Media_From_Production {
 		add_filter( 'get_avatar',                         array( $this, 'image_content'          )        );
 		add_filter( 'pre_attachment_url_to_postid',       array( $this, 'attachment_url_to_postid' ), 10, 2 );
 
-		add_filter( 'wp_get_attachment_image', array( $this, 'image_referrer_policy' ), 20 );
+		add_action( 'template_redirect', array( $this, 'register_frontend_image_filters' ) );
 
 		// Plugin updates
 		add_action( 'init', array( $this, 'updates' ) );
@@ -199,7 +199,7 @@ class BE_Media_From_Production {
 			}
 		}
 
-		return $this->image_referrer_policy( $filtered_image );
+		return $filtered_image;
 	}
 
 	/**
@@ -221,7 +221,16 @@ class BE_Media_From_Production {
 				$content = str_replace( $url, $new_url, $content );
 			}
 		}
-		return $this->image_referrer_policy( $content );
+		return $content;
+	}
+
+	/**
+	 * Apply the policy to rendered frontend HTML. The raw post also feeds the block editor.
+	 */
+	public function register_frontend_image_filters() {
+		foreach ( array( 'the_content', 'get_avatar', 'wp_content_img_tag', 'wp_get_attachment_image' ) as $hook ) {
+			add_filter( $hook, array( $this, 'image_referrer_policy' ), 20 );
+		}
 	}
 
 	/**
@@ -234,7 +243,7 @@ class BE_Media_From_Production {
 	 * @return string
 	 */
 	public function image_referrer_policy( $html ) {
-		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) || ( function_exists( 'wp_is_rest_endpoint' ) && wp_is_rest_endpoint() ) ) {
 			return $html;
 		}
 

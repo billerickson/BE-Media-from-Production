@@ -25,6 +25,19 @@ $check = static function ( $condition, $message ) use ( &$checks, &$failures ) {
 	}
 };
 try {
+	$source = '<img src="' . trailingslashit( $uploads['baseurl'] ) . 'be-media-missing-referrer.jpg">';
+	$expected = '<img src="' . $remote . 'be-media-missing-referrer.jpg">';
+	$preview = apply_filters( 'the_content', $source );
+	$check( false !== strpos( $preview, $remote . 'be-media-missing-referrer.jpg' ) && false === strpos( $preview, 'referrerpolicy=' ), 'Non-frontend content must rewrite the URL without adding a policy' );
+
+	do_action( 'template_redirect' );
+
+	// Raw block markup stays editable even when a frontend query sets up the post.
+	$block = '<!-- wp:image --><figure class="wp-block-image">' . $source . '</figure><!-- /wp:image -->';
+	$post = new WP_Post( (object) array( 'post_content' => $block ) );
+	setup_postdata( $post );
+	$check( str_replace( $source, $expected, $block ) === $post->post_content, 'Raw Image block changed beyond its media URL' );
+
 	foreach ( array( 'the_content', 'get_avatar', 'wp_content_img_tag', 'wp_get_attachment_image' ) as $hook ) {
 		$html = '<img src="' . $remote . 'photo.jpg" alt="A &amp; B" referrerpolicy="origin">';
 		$result = apply_filters( $hook, $html, 'test', 0 );
